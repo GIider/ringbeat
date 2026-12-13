@@ -58,34 +58,37 @@ panel (see [SPEC.md › Extras](SPEC.md#extras)) also shows `Build <number>`.
 
 ## CI
 
-**`.github/workflows/deploy.yml` (Test & Deploy)** runs on pushes to `main`, pull requests and manual dispatch.
+The tests run on the CI machine (cid, configured in `.cid.toml`), on every pull request and every commit to `main`;
+each reports a commit status on GitHub. A commit that changes only documentation (`docs/**`, `*.md` in the repository
+root, `LICENSE`) runs nothing there; the pre-commit hook runs `tests/docs.test.mjs` on it.
 
-0. **changes**: decides whether the push touches anything but documentation. It diffs the pushed range (or the PR against
-   its base) and counts only `docs/**`, `*.md` in the repository root and `LICENSE` as documentation. A
-   documentation-only change runs just `node --test tests/docs.test.mjs` in **test** (links, anchors and the file lists
-   in the docs) and skips **build**, **deploy** and **deploy-api**; the site, the `latest` release and the Worker stay as
-   they were. Manual dispatch, a force-push (the old commit is gone) and any other changed file run everything.
-1. **test** (Node 22), for a code change:
-   - `npm ci`, then installs Playwright Chromium, Firefox and WebKit.
-   - `npm test` (node tests + Chromium smoke).
-   - The smoke test again in Firefox and WebKit, then in WebKit with `SMOKE_DEVICE='iPhone 13'`.
-2. **build** (not on pull requests):
+- **suite**: `npm test` (node tests, Chromium smoke, cut-off text audit).
+- **screenshots** (only on `main`): see [Screenshots](#screenshots).
+
+**`.github/workflows/engines.yml` (Engines)** runs on pull requests and pushes to `main` (except documentation-only ones,
+by `paths-ignore`): the smoke test in Firefox and WebKit, then in WebKit with `SMOKE_DEVICE='iPhone 13'`. These stay on
+GitHub because WebKit lacks its libraries on the CI machine and Firefox there sees a real game controller.
+
+**`.github/workflows/deploy.yml` (Deploy)** runs on pushes to `main` (except documentation-only ones, by
+`paths-ignore`; the site, the `latest` release and the Worker then stay as they were) and on manual dispatch.
+
+1. **build**:
    - `npm run build` with `BUILD_NUMBER` = the run number.
    - Zips `dist/` and replaces the `latest` GitHub pre-release (titled `v<version> (latest build)`) with it.
    - Uploads `dist/` as the Pages artifact.
-3. **deploy**: publishes the artifact to GitHub Pages.
-4. **deploy-api** (not on pull requests; parallel to build): in `server/`, `npm ci`, `npm run migrate` (D1 migrations)
+2. **deploy**: publishes the artifact to GitHub Pages.
+3. **deploy-api** (parallel to build): in `server/`, `npm ci`, `npm run migrate` (D1 migrations)
    and `npm run deploy` (the Worker). It needs the `CLOUDFLARE_API_TOKEN` repository secret and is skipped without it.
    The Worker re-plays runs with the game's own modules, so it ships from the same commit as the pages (see
    [CLOUD.md › Leaderboards](CLOUD.md#leaderboards)).
 
 ### Screenshots
 
-**`.github/workflows/screenshots.yml`** runs on pushes to `main` (except documentation-only ones, by `paths-ignore`) and on manual dispatch. It keeps the README images current
-without adding them to `main`'s history:
+`scripts/publish-screenshots.sh`, the CI machine's **screenshots** job, runs on every commit to `main` (except
+documentation-only ones). It keeps the README images current without adding them to `main`'s history:
 
-1. Checks out the existing `screenshots` branch as a worktree, with git hooks disabled.
-2. Runs `SCREENSHOT_DIR=… npm run screenshots` with ImageMagick installed.
+1. Seeds a temporary folder with the published `screenshots` branch, so unchanged shots keep their exact bytes.
+2. Runs `SCREENSHOT_DIR=… npm run screenshots` (with ImageMagick, if installed, for palette-optimised images).
 3. If any image changed, force-pushes a single parentless commit to `screenshots`.
 
 The README links to `raw.githubusercontent.com/GIider/ringbeat/screenshots/<name>.png`.

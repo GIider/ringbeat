@@ -120,6 +120,7 @@ scripts/
   lib/netbench.mjs    net-bench's helpers: synthetic /boards snapshot, format variants, compression sizes
   i18n-keys.mjs       lists untranslated strings
   screenshots.mjs     README screenshots from ?demo= states
+  publish-screenshots.sh  the CI's screenshots job: takes them and pushes them to the screenshots branch if they changed
   perf-bench.mjs      node micro-benchmarks; perf-baseline.json is a saved run
   perf-menus.mjs      menu interaction benchmark in headless Chromium; perf-menus-baseline.json is a saved run
   perf-play.mjs       frame pacing while a bot plays songs in headless Chromium

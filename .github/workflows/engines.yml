@@ -1,0 +1,29 @@
+name: Engines
+
+# The smoke test in Firefox and WebKit, and in WebKit as an iPhone 13: the one part of the tests that does not run in
+# cid on the CI machine (.cid.toml), where WebKit lacks its libraries and Firefox sees a real game controller.
+# Documentation-only changes skip it.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', '*.md', LICENSE]
+  pull_request:
+    paths-ignore: ['docs/**', '*.md', LICENSE]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps firefox webkit
+      - run: SMOKE_BROWSERS=firefox,webkit node scripts/smoke.mjs
+      - run: SMOKE_BROWSERS=webkit SMOKE_DEVICE='iPhone 13' node scripts/smoke.mjs

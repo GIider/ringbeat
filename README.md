@@ -1,6 +1,6 @@
 # Ringbeat
 
-[![Test & Deploy](https://github.com/GIider/ringbeat/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/GIider/ringbeat/actions/workflows/deploy.yml)
+[![Deploy](https://github.com/GIider/ringbeat/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/GIider/ringbeat/actions/workflows/deploy.yml)
 [![License: MIT](https://img.shields.io/github/license/GIider/ringbeat)](LICENSE)
 
 **Play now:** <https://giider.github.io/ringbeat/>

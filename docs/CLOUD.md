@@ -7,7 +7,7 @@ favourites, my songs, scores and stats the same on every device. A new best on a
 the server, and runs the server could re-play itself rank on public **leaderboards** ([below](#leaderboards)). The game is a static site, so the online part is a separate
 **Cloudflare Worker + D1** API in `server/`. Sign-in is with GitHub.
 
-- **Pushing to `main` deploys the Worker.** The `deploy-api` job in `.github/workflows/deploy.yml` runs after the tests,
+- **Pushing to `main` deploys the Worker.** The `deploy-api` job in `.github/workflows/deploy.yml`
   applies the D1 migrations and deploys the Worker, together with the Pages build. This repository has the
   `CLOUDFLARE_API_TOKEN` secret set, so there is no manual deploy step ([Setup and deploy](#setup-and-deploy) step 9).
 - Signed out, nothing changes: `localStorage` is the only store and the game sends no request at all. The leaderboard

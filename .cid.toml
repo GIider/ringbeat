@@ -1,0 +1,26 @@
+# The CI on this machine (cid): what runs on every PR and main commit, and what a session runs before a push.
+# The smoke test in Firefox and WebKit stays on GitHub (.github/workflows/engines.yml): WebKit does not run on this
+# machine, and Firefox here sees its real game controller.
+default_local = "unit"
+pre_push = "suite"
+
+[job.suite]
+run = "npm test"
+slots = 2
+browser = true
+description = "npm test: the unit tests, the Chromium smoke test and the cut-off text audit"
+
+[job.screenshots]
+run = "scripts/publish-screenshots.sh"
+on = ["main"]
+browser = true
+description = "the README screenshots of main, pushed to the screenshots branch when they changed"
+
+[job.unit]
+run = "node --test tests/*.test.mjs"
+local = true
+description = "only the Node unit tests, without a browser"
+
+[skip]
+# A documentation-only commit runs nothing here; the pre-commit hook runs tests/docs.test.mjs on it.
+paths = ["docs/**", "*.md", "LICENSE"]
