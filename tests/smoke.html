@@ -139,6 +139,9 @@ f.addEventListener('load', async () => {
     key('Escape'); await settle();
     log(vis('menu') && $('mm-title').textContent === 'Tones', 'back from Tones -> menu');
     log(!['from-below', 'from-above'].some(c => $('mm-body').classList.contains(c)) && !$('mm-icon').classList.contains('pop'), 'coming back to the menu does not replay the scroll animation');
+    // The result must not depend on a real gamepad plugged into the host: no pads until the test plugs one in
+    const nav = d.defaultView.navigator, noPads = () => [];
+    nav.getGamepads = noPads;
     key('6'); await settle(); $('mm-go').click(); await settle();
     log(vis('settings') && d.querySelectorAll('#bind-grid button').length === 4, 'menu -> settings + 4 bindings');
     // no controller: no Controller tab (Effects -> General), and clicking it goes nowhere
@@ -147,7 +150,6 @@ f.addEventListener('load', async () => {
     d.querySelector('#set-tabs [data-tab=controller]').click();
     log(d.querySelector('[data-panel=controller]').hidden, 'no controller: Controller tab unavailable');
     // plug one in while Settings is open
-    const nav = d.defaultView.navigator, getPads = nav.getGamepads;
     nav.getGamepads = () => [{ id: 'Test Pad', index: 0, buttons: [], axes: [0, 0], timestamp: 0 }];
     await waitFor(() => $('pad-status').textContent.includes('Test Pad'), 'controller detection');
     d.querySelector('#set-tabs [data-tab=developer]').click(); d.querySelector('#set-tabs button.sel').focus(); key('ArrowRight'); await settle();
@@ -178,7 +180,7 @@ f.addEventListener('load', async () => {
     log(d.querySelector('#bind-grid button').classList.contains('capture'), 'rebind capture mode');
     key('Escape'); await settle();
     log(vis('settings'), 'Esc cancels capture only');
-    nav.getGamepads = getPads; // unplug while on the Controller tab -> falls back
+    nav.getGamepads = noPads; // unplug while on the Controller tab -> falls back
     await waitFor(() => d.querySelector('[data-panel=controller]').hidden, 'controller disconnection');
     log(d.querySelector('[data-panel=controller]').hidden && !!d.querySelector('#settings .set-panel:not([hidden])'), 'controller removed: leaves the Controller tab');
     {
